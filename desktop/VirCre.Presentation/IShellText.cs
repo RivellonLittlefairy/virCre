@@ -66,6 +66,7 @@ public static class TextKeys {
     public const string LoadUnauthorized="load.error.unauthorized";
     public const string LoadOffline="load.error.offline";
     public const string LoadCancelled="load.error.cancelled";
+    public const string LoadFailed="load.error.failed";
     public const string ScanReauthorize="scan.error.reauthorize";
     public const string ScanUnconfirmed="scan.error.unconfirmed";
     public const string ScanKeepsPrevious="scan.error.keepsPrevious";
@@ -147,10 +148,11 @@ public sealed class ShellText : IShellText {
         [TextKeys.LoadUnauthorized]="请在手机上允许此电脑的 USB/无线调试授权，然后刷新设备。",
         [TextKeys.LoadOffline]="设备已离线，请检查连接后刷新设备。",
         [TextKeys.LoadCancelled]="应用读取已取消，请刷新重试。",
+        [TextKeys.LoadFailed]="无法读取应用，请刷新重试。",
         [TextKeys.ScanReauthorize]="请在手机上允许调试授权后刷新。",
         [TextKeys.ScanUnconfirmed]="手机连接未确认，请检查连接后刷新。",
         [TextKeys.ScanKeepsPrevious]="仍显示上次列表，暂不能启动应用。",
-        [TextKeys.ScanFailed]="设备读取失败，仍显示上次列表，暂不能启动应用。{0}",
+        [TextKeys.ScanFailed]="无法读取设备，请检查连接后刷新。",
 
         [TextKeys.CameraRequirements]="普通应用窗口需要 Android 10 或以上；虚拟摄像头需要 Android 16 或以上。",
         [TextKeys.CameraUnknownVersion]="未能确认当前手机的 Android 版本，请刷新设备后重试。",

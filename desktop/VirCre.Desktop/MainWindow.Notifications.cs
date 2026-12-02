@@ -8,6 +8,11 @@ public sealed partial class MainWindow {
     private string? statusMessage;
     private DispatcherQueueTimer? statusMessageTimer;
 
+    private void ShowFailure(string operation, string summary, Exception error) {
+        RuntimeDiagnostics.Write(operation, error);
+        ShowAction(summary, true);
+    }
+
     private void ShowAction(string message,bool error=false) {
         if(closing)return;
         // A shortcut-only session has no visible launcher to display failures.

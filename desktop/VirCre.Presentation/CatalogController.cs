@@ -3,7 +3,7 @@ using VirCre.Launcher;
 namespace VirCre.Presentation;
 
 /// <summary>Each selection owns its cancellation source and may publish only while still current.</summary>
-public sealed class CatalogController(IPhoneCatalog phone, ShellViewModel model) : IDisposable {
+public sealed class CatalogController(IPhoneCatalog phone, ShellViewModel model, Action<Exception>? reportFailure = null) : IDisposable {
     private CancellationTokenSource? active;
     private int generation;
     private bool disposed;
@@ -39,7 +39,10 @@ public sealed class CatalogController(IPhoneCatalog phone, ShellViewModel model)
         } catch (OperationCanceledException) {
             if (IsCurrent(ticket)) model.FailLoad(model.Text[TextKeys.LoadCancelled], () => IsCurrent(ticket));
         } catch (Exception error) when (CatalogErrors.IsExpected(error)) {
-            if (IsCurrent(ticket)) model.FailLoad(error.Message, () => IsCurrent(ticket));
+            if (IsCurrent(ticket)) {
+                reportFailure?.Invoke(error);
+                model.FailLoad(model.Text[TextKeys.LoadFailed], () => IsCurrent(ticket));
+            }
         } finally {
             if (ReferenceEquals(active, request)) active = null;
         }

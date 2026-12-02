@@ -7,7 +7,7 @@ namespace VirCre.Presentation;
 /// <see cref="Changed"/> through the model's dispatcher, so the catalog may perform its
 /// I/O on any thread; the host still chooses where the controller itself is driven from.
 /// </summary>
-public sealed class DeviceController(IPhoneCatalog phone, CatalogController catalog, ShellViewModel model) : IDisposable {
+public sealed class DeviceController(IPhoneCatalog phone, CatalogController catalog, ShellViewModel model, Action<Exception>? reportFailure = null) : IDisposable {
     private readonly List<Task> pending = [];
     private CancellationTokenSource? scan;
     private int generation;
@@ -102,7 +102,8 @@ public sealed class DeviceController(IPhoneCatalog phone, CatalogController cata
         } catch (OperationCanceledException) {
         } catch (Exception error) when (CatalogErrors.IsExpected(error)) {
             if (IsCurrent(ticket, request)) {
-                var message = model.Text.Format(TextKeys.ScanFailed, error.Message);
+                reportFailure?.Invoke(error);
+                var message = model.Text[TextKeys.ScanFailed];
                 PublishIfCurrent(ticket, request, new([], null, false, message));
                 model.ReportDeviceError(message, preserveCatalog: true);
             }

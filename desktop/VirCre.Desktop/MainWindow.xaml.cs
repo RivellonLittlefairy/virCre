@@ -22,8 +22,8 @@ public sealed partial class MainWindow : Window {
     public ShellViewModel Model => model;
     public MainWindow(bool shortcutOnly=false) {
         this.shortcutOnly=shortcutOnly;
-        windowHost=new(stage=>RuntimeDiagnostics.Write(stage.StartsWith("touch-",StringComparison.Ordinal)?"touch-stage":stage.StartsWith("power-",StringComparison.Ordinal)?"power-stage":"input-rejected",details:stage),message=>{
-            RuntimeDiagnostics.Write("virtual-camera",details:message);
+        windowHost=new(stage=>RuntimeDiagnostics.Write(stage.StartsWith("touch-",StringComparison.Ordinal)?"touch-stage":stage.StartsWith("power-",StringComparison.Ordinal)?"power-stage":"input-rejected",details:stage),(message,error)=>{
+            RuntimeDiagnostics.Write("virtual-camera",error,message);
             DispatcherQueue.TryEnqueue(()=>ShowAction(message));
         },stage=>RuntimeDiagnostics.Write("camera-stage",details:stage));
         appWindows=new(windowHost,observerFailure:error=>RuntimeDiagnostics.Write("window-observer-failed",error));
@@ -31,8 +31,8 @@ public sealed partial class MainWindow : Window {
         RuntimeDiagnostics.Write("startup",details:DataDirectory);
         model = new(settings: settings.Settings, dispatcher: new WindowDispatcher(DispatcherQueue));
         windowShutdown = new(text: model.Text);
-        catalogController = new(phone, model);
-        devices = new(phone, catalogController, model);
+        catalogController = new(phone, model, error => RuntimeDiagnostics.Write("catalog-load-failed", error));
+        devices = new(phone, catalogController, model, error => RuntimeDiagnostics.Write("device-scan-failed", error));
         InitializeComponent();
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory,"Assets","Brand","vircre.ico"));
         ExtendsContentIntoTitleBar = true;
@@ -105,7 +105,7 @@ public sealed partial class MainWindow : Window {
         catch (Exception error) {
             // Keep ownership and allow another title-bar close attempt instead of abandoning a live process.
             RuntimeDiagnostics.Write("shutdown-failed",error);
-            RestoreCleanupControls(error.Message);
+            RestoreCleanupControls("请稍后重试，可在运行中页面关闭剩余窗口。");
             return;
         }
         allowClose = true;
@@ -163,17 +163,20 @@ public sealed partial class MainWindow : Window {
         if(windowShutdown.HasStarted)return;
         if ((sender as FrameworkElement)?.Tag is string packageName) model.ToggleFavorite(packageName);
     }
-    private void AppGrid_SizeChanged(object sender, SizeChangedEventArgs e) {
-        if (AppGrid.ItemsPanelRoot is ItemsWrapGrid panel && e.NewSize.Width > 0) {
-            // Reserve the scroll gutter and each container's 5 px margins on both sides.
-            var available = Math.Max(1, e.NewSize.Width - 16);
+    private void AppGrid_SizeChanged(object sender, RoutedEventArgs e) {
+        if (AppGrid.ItemsPanelRoot is ItemsWrapGrid panel && AppGrid.ActualWidth > 0) {
+            // The grid extends into the right page margin to give the scrollbar its own gutter.
+            var available = Math.Max(1, AppGrid.ActualWidth - 16);
             var columns = Math.Max(1, (int)(available / 220));
             panel.ItemWidth = Math.Max(1, Math.Floor(available / columns));
         }
     }
     private void ContentArea_SizeChanged(object sender, SizeChangedEventArgs args) {
         var compact=Root.ActualWidth<820;
-        ContentArea.Padding=compact?new Thickness(18,22,18,0):new Thickness(28,24,28,0);
+        var inset=compact?18:28;
+        DeviceBar.Padding=new Thickness(inset,12,inset,12);
+        ContentArea.Padding=new Thickness(inset,compact?22:24,inset,0);
+        FooterBar.Padding=new Thickness(inset,6,inset,6);
         RefreshLabel.Visibility=compact?Visibility.Collapsed:Visibility.Visible;
         SearchBox.Width=Math.Max(100,Math.Min(345,args.NewSize.Width-ContentArea.Padding.Left-ContentArea.Padding.Right-140));
     }

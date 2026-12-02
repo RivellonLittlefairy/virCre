@@ -53,6 +53,6 @@ public sealed partial class MainWindow {
     }
     private async Task ObserveSaveAsync(Task save) {
         try {await save;}
-        catch(Exception error) when(error is IOException or UnauthorizedAccessException) {ShowAction("设置保存失败，本次更改暂留内存："+error.Message,true);}
+        catch(Exception error) when(error is IOException or UnauthorizedAccessException) {ShowFailure("settings-save-failed", "设置未能保存，本次更改仅在当前会话生效。", error);}
     }
 }

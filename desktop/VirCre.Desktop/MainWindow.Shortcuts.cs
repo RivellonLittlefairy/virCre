@@ -46,7 +46,7 @@ public sealed partial class MainWindow {
             RuntimeDiagnostics.Write("shortcut-opened",details:result.Reused?"existing-window":"new-window");
             ShowAction(result.Activated?$"已打开 {request.Name}。":$"{request.Name} 窗口已存在，请从任务栏切回。");
         } catch(OperationCanceledException) { }
-        catch(Exception error) {RuntimeDiagnostics.Write("shortcut-launch-failed",error);ShowAction("快捷方式启动失败："+error.Message,true);}
+        catch(Exception error) {ShowFailure("shortcut-launch-failed", "快捷方式启动失败，请检查设备连接后重试。", error);}
         finally {
             pendingShortcutActivations--;
             // Queue cleanup after this activation task completes; shutdown waits for shortcutTask.
@@ -83,10 +83,10 @@ public sealed partial class MainWindow {
                     try {
                         await Task.Run(()=>NativeShell.OpenParentAndSelect(created.Path));
                         RuntimeDiagnostics.Write("shortcut-folder-opened",details:created.Path);
-                    } catch(Exception error) {RuntimeDiagnostics.Write("shortcut-folder-open-failed",error,created.Path);ShowAction("打开文件夹失败："+error.Message,true);}
+                    } catch(Exception error) {ShowFailure("shortcut-folder-open-failed", "无法打开快捷方式所在文件夹。", error);}
                 };
                 SetStatusAction(reveal);
             }
-        } catch(Exception error) {RuntimeDiagnostics.Write("shortcut-create-failed",error);ShowAction("创建快捷方式失败："+error.Message,true);}
+        } catch(Exception error) {ShowFailure("shortcut-create-failed", "无法创建桌面快捷方式，请重试。", error);}
     }
 }

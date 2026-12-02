@@ -92,7 +92,7 @@ public sealed partial class MainWindow {
                 var copied=NativeFileDrag.Start(created.Path,()=>closing||lifetime.IsCancellationRequested);
                 if(!closing) ShowAction(copied?"快捷方式已复制到目标位置。":"拖动已取消。");
             } finally {finished.SetResult();}
-        } catch(Exception error) {RuntimeDiagnostics.Write("shortcut-drag-failed",error);ShowAction("拖出快捷方式失败："+error.Message,true);}
+        } catch(Exception error) {ShowFailure("shortcut-drag-failed", "无法拖出快捷方式，请重试。", error);}
         finally {
             dragOwnership.Release(gesture.Ticket,()=>{dragGesture=null;source.ReleasePointerCaptures();});
         }

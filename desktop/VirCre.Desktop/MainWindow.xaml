@@ -32,7 +32,7 @@
             <Grid Background="{ThemeResource ShellPaper}">
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                 <Border BorderBrush="{ThemeResource ShellLine}" BorderThickness="0,0,0,1" MinHeight="75">
-                    <Grid Padding="28,12" ColumnSpacing="10">
+                    <Grid x:Name="DeviceBar" Padding="28,12" ColumnSpacing="10">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                         <Border Width="32" Height="37" Background="{ThemeResource ShellSoft}" CornerRadius="8" VerticalAlignment="Center"><FontIcon Glyph="&#xE8EA;" FontSize="18" Foreground="{ThemeResource ShellMuted}" /></Border>
                         <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
@@ -79,7 +79,7 @@
                         <TextBlock x:Name="AppCount" Grid.Column="2" Text="{x:Bind Model.ResultCount, Mode=OneWay}" FontSize="11" Foreground="{ThemeResource ShellMuted}" VerticalAlignment="Center" />
                     </Grid>
                     <Grid Grid.Row="2">
-                        <GridView x:Name="AppGrid" IsEnabled="{x:Bind Model.IsAppGridEnabled, Mode=OneWay}" Visibility="{x:Bind ViewVisibility(Model.ShowAppGrid), Mode=OneWay}" SelectionMode="None" IsItemClickEnabled="False" Padding="0,0,0,20" Margin="-5,0,-5,0" SizeChanged="AppGrid_SizeChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" AutomationProperties.Name="应用列表">
+                        <GridView x:Name="AppGrid" IsEnabled="{x:Bind Model.IsAppGridEnabled, Mode=OneWay}" Visibility="{x:Bind ViewVisibility(Model.ShowAppGrid), Mode=OneWay}" SelectionMode="None" IsItemClickEnabled="False" Padding="0,0,0,20" Margin="-5,0,-21,0" Loaded="AppGrid_SizeChanged" SizeChanged="AppGrid_SizeChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" AutomationProperties.Name="应用列表">
                             <GridView.ItemsPanel><ItemsPanelTemplate><ItemsWrapGrid Orientation="Horizontal" ItemWidth="230" ItemHeight="82" /></ItemsPanelTemplate></GridView.ItemsPanel>
                             <GridView.ItemContainerStyle><StaticResource ResourceKey="AppCardContainer" /></GridView.ItemContainerStyle>
                             <GridView.ItemContainerTransitions><TransitionCollection /></GridView.ItemContainerTransitions>
@@ -111,7 +111,7 @@
                                         <Border Background="{Binding Color, Converter={StaticResource ColorBrush}}" Width="46" Height="46" CornerRadius="12" VerticalAlignment="Center">
                                             <Grid><FontIcon Glyph="{x:Bind Glyph}" FontSize="22" Foreground="White" Visibility="{Binding IconPath, Converter={StaticResource AppIcon}, ConverterParameter=fallback}" /><Image Source="{Binding IconPath, Converter={StaticResource AppIcon}}" Stretch="Uniform" /></Grid>
                                         </Border>
-                                        <StackPanel Grid.Column="1" Spacing="5" ToolTipService.ToolTip="{Binding Window.PackageName}"><TextBlock Text="{Binding Window.Name}" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource ShellInk}" TextTrimming="CharacterEllipsis" /><TextBlock FontSize="11" Foreground="{ThemeResource ShellMuted}" TextTrimming="CharacterEllipsis"><Run Text="{Binding Window.DeviceName}" /><Run Text=" · " /><Run Text="{Binding Window.ModeLabel}" /><Run Text=" · " /><Run Text="{Binding Window.StateLabel}" /></TextBlock></StackPanel>
+                                        <StackPanel Grid.Column="1" Spacing="5" VerticalAlignment="Center" ToolTipService.ToolTip="{Binding Window.PackageName}"><TextBlock Text="{Binding Window.Name}" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource ShellInk}" TextTrimming="CharacterEllipsis" /><TextBlock FontSize="11" Foreground="{ThemeResource ShellMuted}" TextTrimming="CharacterEllipsis"><Run Text="{Binding Window.DeviceName}" /><Run Text=" · " /><Run Text="{Binding Window.ModeLabel}" /><Run Text=" · " /><Run Text="{Binding Window.StateLabel}" /></TextBlock></StackPanel>
                                         <Button Grid.Column="2" Style="{StaticResource ShellQuietButton}" Content="相机画面" Tag="{Binding Window.Id}" IsEnabled="{Binding Window.CanFocus}" Visibility="{Binding Window.IsVirtualCamera, Converter={StaticResource BoolVisibility}}" Click="CameraControl_Click" VerticalAlignment="Center" />
                                         <Button Grid.Column="3" Style="{StaticResource ShellQuietButton}" Content="切回窗口" Tag="{Binding Window.Id}" IsEnabled="{Binding Window.CanFocus}" Click="FocusWindow_Click" VerticalAlignment="Center" />
                                         <Button Grid.Column="4" Style="{StaticResource ShellQuietButton}" Content="关闭" Tag="{Binding Window.Id}" IsEnabled="{Binding Window.CanClose}" Click="CloseWindow_Click" VerticalAlignment="Center" />
@@ -164,7 +164,7 @@
                     </Grid>
 
                 </Grid>
-                <Border Grid.Row="2" Background="{ThemeResource ShellField}" BorderBrush="{ThemeResource ShellLine}" BorderThickness="0,1,0,0" Padding="28,6" Height="38">
+                <Border x:Name="FooterBar" Grid.Row="2" Background="{ThemeResource ShellField}" BorderBrush="{ThemeResource ShellLine}" BorderThickness="0,1,0,0" Padding="28,6" Height="38">
                     <Grid ColumnSpacing="6">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                         <Ellipse x:Name="FooterDot" Width="6" Height="6" Fill="{ThemeResource ShellMuted}" VerticalAlignment="Center" />

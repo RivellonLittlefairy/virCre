@@ -11,7 +11,7 @@ public sealed partial class MainWindow {
         var runner = new CommandRunner();
         var cache = new AppCatalogCache(Path.Combine(DataDirectory, "app-catalog"));
         var live = new AgentPhoneCatalog(new PhoneCatalog(runner), runner, Path.Combine(AppContext.BaseDirectory, "Assets", "icon-agent.jar"), cache.IconDirectory);
-        return new(live, cache);
+        return new(live, cache, (operation, error) => RuntimeDiagnostics.Write(operation, error));
     }
     private readonly CatalogController catalogController;
     private readonly DeviceController devices;

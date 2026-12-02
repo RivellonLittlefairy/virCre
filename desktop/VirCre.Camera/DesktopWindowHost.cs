@@ -4,7 +4,7 @@ using VirCre.Launcher;
 namespace VirCre.Camera;
 
 /// <summary>Ordinary windows keep their existing launch path. One camera session is reserved until cleanup completes.</summary>
-public sealed class DesktopWindowHost(Action<string>? inputDiagnostic=null,Action<string>? notice=null,Action<string>? cameraDiagnostic=null) : IAppWindowHost {
+public sealed class DesktopWindowHost(Action<string>? inputDiagnostic=null,Action<string,Exception>? notice=null,Action<string>? cameraDiagnostic=null) : IAppWindowHost {
     private readonly BundledTools tools=new();
     private readonly object sync=new();
     private VirtualCameraSession? camera;

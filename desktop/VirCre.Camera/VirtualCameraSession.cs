@@ -12,7 +12,7 @@ internal sealed class VirtualCameraSession : IAppWindowProcess {
     private readonly CameraDeviceSession phone;
     private readonly ScrcpyWindowHost scrcpy;
     private readonly AppLaunchRequest request;
-    private readonly Action<string>? notice;
+    private readonly Action<string,Exception>? notice;
     private readonly CancellationTokenSource stop=new();
     private readonly TaskCompletionSource ready=new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource completion=new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -38,7 +38,7 @@ internal sealed class VirtualCameraSession : IAppWindowProcess {
     public int? DisplayId=>window?.DisplayId;
     public IntPtr NativeHandle=>window?.NativeHandle??IntPtr.Zero;
 
-    internal VirtualCameraSession(AppLaunchRequest request,BundledTools tools,Action<string>? inputDiagnostic,Action<string>? notice,Action<string>? diagnostic) {
+    internal VirtualCameraSession(AppLaunchRequest request,BundledTools tools,Action<string>? inputDiagnostic,Action<string,Exception>? notice,Action<string>? diagnostic) {
         this.request=request;this.notice=notice;
         targetFrameRate=CameraFrameRates.Validate(request.CameraFrameRate);
         phone=new(request,tools,diagnostic,ClientQuit);scrcpy=new(tools,inputDiagnostic,phone.ObserveServerLine,phone.ObserveProcessExit);
@@ -85,7 +85,7 @@ internal sealed class VirtualCameraSession : IAppWindowProcess {
             exitCode=1;
             phone.RecordStage(ready.Task.IsCompletedSuccessfully?"desktop-frame-timeout":"desktop-startup-timeout");
             var message=ready.Task.IsCompletedSuccessfully?"PC 画面传输超时，请检查设备连接后重新打开。":"虚拟摄像头启动超时，请检查设备连接。";
-            ready.TrySetException(new TimeoutException(message,e));notice?.Invoke(message);
+            ready.TrySetException(new TimeoutException(message,e));notice?.Invoke(message,e);
         }
         catch(Exception e) {
             exitCode=1;ready.TrySetException(e);
@@ -94,10 +94,10 @@ internal sealed class VirtualCameraSession : IAppWindowProcess {
                 System.Net.Sockets.SocketException=>"desktop-input-socket-error",
                 _=>"desktop-session-error"
             });
-            notice?.Invoke("虚拟摄像头已停止："+e.Message);
+            notice?.Invoke("虚拟摄像头已停止，请重新打开应用。",e);
         } finally {
             try {await CleanupAsync().ConfigureAwait(false);}
-            catch(Exception e) {notice?.Invoke(e.Message);}
+            catch(Exception e) {notice?.Invoke("相机会话未能清理，请重新连接手机。",e);}
         }
     }
     private async Task PumpAsync(CancellationToken token) {
@@ -150,10 +150,10 @@ internal sealed class VirtualCameraSession : IAppWindowProcess {
                     if(Volatile.Read(ref paused)!=0 || Volatile.Read(ref resumeVersion)!=version)continue;
                     // A manual pause/resume published during error handling owns its
                     // status. Never replace that newer state with an automatic retry.
-                    var retryStatus=new CameraStatus(false,(frames!.SupportsHoldLastFrame?"采集暂时失败，保持上一帧，等待自动恢复：":"正在等待自动恢复：")+e.Message);
+                    var retryStatus=new CameraStatus(false,frames!.SupportsHoldLastFrame?"采集暂时失败，保留上一帧，等待自动恢复。":"采集暂时失败，正在尝试恢复。");
                     if(!ReferenceEquals(Interlocked.CompareExchange(ref status,retryStatus,previousStatus),previousStatus))continue;
                     Volatile.Write(ref transferStatus,$"{inputWidth}×{inputHeight} · 等待采集恢复");
-                    if(!recovering) {recovering=true;phone.RecordStage("desktop-capture-recovering");notice?.Invoke("虚拟摄像头暂时无法采集，将自动恢复："+e.Message);}
+                    if(!recovering) {recovering=true;phone.RecordStage("desktop-capture-recovering");notice?.Invoke("相机画面暂时中断，正在尝试恢复。",e);}
                     if(!await frames!.HoldAsync(token).ConfigureAwait(false))continue;
                     await Task.Delay(500,token).ConfigureAwait(false);
                     continue;

@@ -65,7 +65,7 @@ Console.WriteLine("PASS: normal startup has no demo and late old loads cannot ov
 var failedLoad = controller.SelectAsync(new("bad", "Failed phone", VirCre.Launcher.DeviceState.Online));
 source.Pending["bad"].SetException(new IOException("读取失败"));
 await failedLoad;
-Require(real.Apps.Count == 0 && !real.IsLoading && real.ErrorMessage == "读取失败", "Failed refresh retained old apps or loading state");
+Require(real.Apps.Count == 0 && !real.IsLoading && real.ErrorMessage == real.Text[TextKeys.LoadFailed], "Failed refresh must clear loading and show the user-facing summary");
 await controller.SelectAsync(new("locked", "Locked phone", VirCre.Launcher.DeviceState.Unauthorized));
 Require(!source.Pending.ContainsKey("locked") && real.EmptyDescription.Contains("授权"), "Unauthorized device was queried");
 await controller.SelectAsync(null);
